@@ -22,10 +22,10 @@ For Brevo, use its SMTP relay hostname, port, login, and generated SMTP key for 
 
 ## API
 
-- `POST /auth/register` accepts `{ "email", "password" }`.
-- `POST /auth/login` accepts `{ "email", "password" }` and returns an `accessToken` with a refresh-token cookie.
-- `POST /auth/refresh` rotates the refresh-token cookie and returns a new access token.
-- `POST /auth/logout` revokes the current session.
+- `POST /auth/register` accepts `{ "email", "password" }`, creates a session, and returns the user.
+- `POST /auth/login` accepts `{ "email", "password" }`, replaces existing sessions, and returns the user with session cookies.
+- `POST /auth/refresh` rotates the session cookies.
+- `POST /auth/logout` revokes the current session and clears session cookies.
 - `POST /auth/request-reset-email` accepts `{ "email" }` and sends a reset link when the account exists.
 - `POST /auth/reset-password` accepts `{ "token", "password" }`.
 - `/notes` provides authenticated list, read, create, update, and delete operations. Notes are private to their owner; list queries support `page`, `perPage`, `tag`, and `search`.

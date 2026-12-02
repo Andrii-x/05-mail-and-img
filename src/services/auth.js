@@ -1,82 +1,63 @@
-import createHttpError from 'http-errors';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL } from '../constants/time.js';
 import Session from '../models/session.js';
 
-function signToken(userId, sessionId, tokenType, expiresIn) {
+function signToken(userId, sessionId, tokenType, ttl) {
   return jwt.sign({ tokenType }, process.env.JWT_SECRET, {
     subject: String(userId),
     jwtid: String(sessionId),
-    expiresIn: Math.floor(expiresIn / 1000),
+    expiresIn: Math.floor(ttl / 1000),
   });
 }
 
-export async function createAuthSession(userId) {
+export async function createSession(userId) {
   const sessionId = new mongoose.Types.ObjectId();
   const now = Date.now();
-  const accessTokenValidUntil = new Date(now + ACCESS_TOKEN_TTL);
-  const refreshTokenValidUntil = new Date(now + REFRESH_TOKEN_TTL);
-  const accessToken = signToken(
-    userId,
-    sessionId,
-    'access',
-    ACCESS_TOKEN_TTL,
-  );
-  const refreshToken = signToken(
-    userId,
-    sessionId,
-    'refresh',
-    REFRESH_TOKEN_TTL,
-  );
-
-  await Session.create({
+  const session = new Session({
     _id: sessionId,
     userId,
-    accessToken,
-    refreshToken,
-    accessTokenValidUntil,
-    refreshTokenValidUntil,
+    accessToken: signToken(userId, sessionId, 'access', ACCESS_TOKEN_TTL),
+    refreshToken: signToken(userId, sessionId, 'refresh', REFRESH_TOKEN_TTL),
+    accessTokenValidUntil: new Date(now + ACCESS_TOKEN_TTL),
+    refreshTokenValidUntil: new Date(now + REFRESH_TOKEN_TTL),
   });
 
-  return { accessToken, refreshToken, refreshTokenValidUntil };
+  await session.save();
+  return session;
 }
 
-export async function refreshAuthSession(refreshToken) {
-  let payload;
-  try {
-    payload = jwt.verify(refreshToken, process.env.JWT_SECRET);
-  } catch {
-    throw createHttpError(401, 'Invalid or expired refresh token');
-  }
+export function setSessionCookies(res, session) {
+  const commonOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/',
+  };
 
-  if (payload.tokenType !== 'refresh' || !payload.jti || !payload.sub) {
-    throw createHttpError(401, 'Invalid or expired refresh token');
-  }
-
-  const session = await Session.findOne({
-    _id: payload.jti,
-    userId: payload.sub,
-    refreshToken,
-    refreshTokenValidUntil: { $gt: new Date() },
+  res.cookie('sessionId', String(session._id), {
+    ...commonOptions,
+    expires: session.refreshTokenValidUntil,
   });
-  if (!session) {
-    throw createHttpError(401, 'Invalid or expired refresh token');
-  }
-
-  await Session.deleteOne({ _id: session._id });
-  return createAuthSession(session.userId);
+  res.cookie('accessToken', session.accessToken, {
+    ...commonOptions,
+    expires: session.accessTokenValidUntil,
+  });
+  res.cookie('refreshToken', session.refreshToken, {
+    ...commonOptions,
+    expires: session.refreshTokenValidUntil,
+  });
 }
 
-export async function revokeAuthSession(refreshToken) {
-  if (!refreshToken) return;
+export function clearSessionCookies(res) {
+  const options = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/',
+  };
 
-  try {
-    const payload = jwt.verify(refreshToken, process.env.JWT_SECRET);
-    if (payload.jti) {
-      await Session.deleteOne({ _id: payload.jti });
-    }
-  } catch {
-    return;
-  }
+  res.clearCookie('sessionId', options);
+  res.clearCookie('accessToken', options);
+  res.clearCookie('refreshToken', options);
 }

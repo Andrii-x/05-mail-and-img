@@ -1,19 +1,35 @@
 import 'dotenv/config';
+import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import express from 'express';
+import { errors } from 'celebrate';
 import createHttpError from 'http-errors';
 import app from './app.js';
 import connectMongoDB from './db/connectMongoDB.js';
+import logger from './middleware/logger.js';
 import notFoundHandler from './middleware/notFoundHandler.js';
 import errorHandler from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import notesRoutes from './routes/notesRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
+app.use(logger);
+app.use(
+  cors({
+    origin: process.env.FRONTEND_DOMAIN || true,
+    credentials: true,
+  }),
+);
+app.use(express.json());
 app.use(cookieParser());
-app.use('/auth', authRoutes);
-app.use('/notes', notesRoutes);
-app.use('/users', userRoutes);
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+app.use(authRoutes);
+app.use(notesRoutes);
+app.use(userRoutes);
 app.use(notFoundHandler);
+app.use(errors());
 app.use(errorHandler);
 
 const port = Number(process.env.PORT) || 3000;

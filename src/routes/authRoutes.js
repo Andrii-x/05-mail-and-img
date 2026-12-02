@@ -1,37 +1,45 @@
-import express from 'express';
-import * as authController from '../controllers/authController.js';
-import validateBody from '../middleware/validateBody.js';
+import { Router } from 'express';
+import {
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshUserSession,
+  requestResetEmail,
+  resetPassword,
+} from '../controllers/authController.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { celebrate } from 'celebrate';
+
 const {
-  registerSchema,
-  loginSchema,
+  registerUserSchema,
+  loginUserSchema,
   requestResetEmailSchema,
   resetPasswordSchema,
 } from '../validations/authValidation.js';
 
-const router = express.Router();
+const router = Router();
 
 router.post(
-  '/register',
-  validateBody(registerSchema),
-  asyncHandler(authController.register),
+  '/auth/register',
+  celebrate(registerUserSchema),
+  asyncHandler(registerUser),
 );
 router.post(
-  '/login',
-  validateBody(loginSchema),
-  asyncHandler(authController.login),
+  '/auth/login',
+  celebrate(loginUserSchema),
+  asyncHandler(loginUser),
 );
-router.post('/refresh', asyncHandler(authController.refresh));
-router.post('/logout', asyncHandler(authController.logout));
+router.post('/auth/refresh', asyncHandler(refreshUserSession));
+router.post('/auth/logout', asyncHandler(logoutUser));
 router.post(
-  '/request-reset-email',
-  validateBody(requestResetEmailSchema),
-  asyncHandler(authController.requestResetEmail),
+  '/auth/request-reset-email',
+  celebrate(requestResetEmailSchema),
+  asyncHandler(requestResetEmail),
 );
 router.post(
-  '/reset-password',
-  validateBody(resetPasswordSchema),
-  asyncHandler(authController.resetPassword),
+  '/auth/reset-password',
+  celebrate(resetPasswordSchema),
+  asyncHandler(resetPassword),
 );
 
 export default router;

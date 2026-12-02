@@ -26,11 +26,20 @@ const userSchema = new mongoose.Schema(
       default: DEFAULT_AVATAR,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: {
+      transform(_document, returnedObject) {
+        delete returnedObject.password;
+        delete returnedObject.__v;
+        return returnedObject;
+      },
+    },
+  },
 );
 
 userSchema.pre('save', function setUsernameFromEmail(next) {
-  if (this.email) {
+  if (this.email && !this.username) {
     this.username = this.email;
   }
   next();

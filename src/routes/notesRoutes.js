@@ -1,5 +1,11 @@
-import express from 'express';
-import * as notesController from '../controllers/notesController.js';
+import { Router } from 'express';
+import {
+  getNotes,
+  getNoteById,
+  createNote,
+  updateNote,
+  deleteNote,
+} from '../controllers/notesController.js';
 import authenticate from '../middleware/authenticate.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import {
@@ -9,26 +15,26 @@ import {
   validateUpdateNote,
 } from '../validations/notesValidation.js';
 
-const router = express.Router();
+const router = Router();
 
 router.use(authenticate);
-router.get('/', validateNoteQuery, asyncHandler(notesController.getNotes));
+router.get('/notes', validateNoteQuery, asyncHandler(getNotes));
 router.get(
-  '/:noteId',
+  '/notes/:noteId',
   validateNoteId,
-  asyncHandler(notesController.getNoteById),
+  asyncHandler(getNoteById),
 );
-router.post('/', validateCreateNote, asyncHandler(notesController.createNote));
+router.post('/notes', validateCreateNote, asyncHandler(createNote));
 router.patch(
-  '/:noteId',
+  '/notes/:noteId',
   validateNoteId,
   validateUpdateNote,
-  asyncHandler(notesController.updateNote),
+  asyncHandler(updateNote),
 );
 router.delete(
-  '/:noteId',
+  '/notes/:noteId',
   validateNoteId,
-  asyncHandler(notesController.deleteNote),
+  asyncHandler(deleteNote),
 );
 
 export default router;

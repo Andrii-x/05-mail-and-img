@@ -14,7 +14,7 @@ export async function updateUserAvatar(req, res) {
   const user = await User.findByIdAndUpdate(
     req.user._id,
     { avatar: uploadedImage.secure_url },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
 
   if (!user) {

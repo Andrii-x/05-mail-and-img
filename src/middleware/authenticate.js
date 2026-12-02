@@ -6,9 +6,12 @@ import asyncHandler from '../utils/asyncHandler.js';
 
 const authenticate = asyncHandler(async (req, res, next) => {
   const authorization = req.get('Authorization');
-  const [scheme, token] = authorization ? authorization.split(' ') : [];
+  const [scheme, bearerToken] = authorization
+    ? authorization.split(' ')
+    : [];
+  const token = scheme === 'Bearer' ? bearerToken : req.cookies?.accessToken;
 
-  if (scheme !== 'Bearer' || !token) {
+  if (!token) {
     throw createHttpError(401, 'Authorization token required');
   }
 
