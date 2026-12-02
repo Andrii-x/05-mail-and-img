@@ -1,8 +1,9 @@
-const bcrypt = require('bcrypt');
-const createHttpError = require('http-errors');
-const jwt = require('jsonwebtoken');
-const User = require('../models/user');
-const sendEmail = require('../utils/sendMail');
+import bcrypt from 'bcrypt';
+import createHttpError from 'http-errors';
+import jwt from 'jsonwebtoken';
+import User from '../models/user.js';
+import { createAuthSession, refreshAuthSession, revokeAuthSession } from '../services/auth.js';
+import sendEmail from '../utils/sendMail.js';
 
 function publicUser(user) {
   return {
@@ -13,14 +14,14 @@ function publicUser(user) {
   };
 }
 
-async function register(req, res) {
+export async function register(req, res) {
   const password = await bcrypt.hash(req.body.password, 10);
   const user = await User.create({ email: req.body.email.toLowerCase(), password });
 
   res.status(201).json({ user: publicUser(user) });
 }
 
-async function login(req, res) {
+export async function login(req, res) {
   const user = await User.findOne({
     email: req.body.email.toLowerCase(),
   }).select('+password');
@@ -31,19 +32,40 @@ async function login(req, res) {
     throw createHttpError(401, 'Email or password is incorrect');
   }
 
-  const accessToken = jwt.sign(
-    { email: user.email, tokenType: 'access' },
-    process.env.JWT_SECRET,
-    { subject: user._id.toString(), expiresIn: '1d' },
-  );
+  const session = await createAuthSession(user._id);
+  res.cookie('refreshToken', session.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    expires: session.refreshTokenValidUntil,
+    path: '/auth',
+  });
 
   res.status(200).json({
-    accessToken,
+    accessToken: session.accessToken,
     user: publicUser(user),
   });
 }
 
-async function requestResetEmail(req, res) {
+export async function refresh(req, res) {
+  const session = await refreshAuthSession(req.cookies?.refreshToken);
+  res.cookie('refreshToken', session.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    expires: session.refreshTokenValidUntil,
+    path: '/auth',
+  });
+  res.status(200).json({ accessToken: session.accessToken });
+}
+
+export async function logout(req, res) {
+  await revokeAuthSession(req.cookies?.refreshToken);
+  res.clearCookie('refreshToken', { path: '/auth' });
+  res.status(204).end();
+}
+
+export async function requestResetEmail(req, res) {
   const user = await User.findOne({ email: req.body.email.toLowerCase() });
   const successMessage = { message: 'Password reset email sent successfully' };
 
@@ -80,7 +102,7 @@ async function requestResetEmail(req, res) {
   res.status(200).json(successMessage);
 }
 
-async function resetPassword(req, res) {
+export async function resetPassword(req, res) {
   let payload;
   try {
     payload = jwt.verify(req.body.token, process.env.JWT_SECRET);
@@ -106,10 +128,3 @@ async function resetPassword(req, res) {
 
   res.status(200).json({ message: 'Password reset successfully' });
 }
-
-module.exports = {
-  register,
-  login,
-  requestResetEmail,
-  resetPassword,
-};

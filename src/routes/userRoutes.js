@@ -1,8 +1,8 @@
-const express = require('express');
-const userController = require('../controllers/userController');
-const authenticate = require('../middleware/authenticate');
-const upload = require('../middleware/multer');
-const asyncHandler = require('../utils/asyncHandler');
+import express from 'express';
+import { updateUserAvatar } from '../controllers/userController.js';
+import authenticate from '../middleware/authenticate.js';
+import upload from '../middleware/multer.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
 const router = express.Router();
 
@@ -10,7 +10,7 @@ router.patch(
   '/me/avatar',
   authenticate,
   upload.single('avatar'),
-  asyncHandler(userController.updateUserAvatar),
+  asyncHandler(updateUserAvatar),
 );
 
-module.exports = router;
+export default router;

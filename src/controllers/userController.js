@@ -1,8 +1,8 @@
-const createHttpError = require('http-errors');
-const User = require('../models/user');
-const saveFileToCloudinary = require('../utils/saveFileToCloudinary');
+import createHttpError from 'http-errors';
+import User from '../models/user.js';
+import saveFileToCloudinary from '../utils/saveFileToCloudinary.js';
 
-async function updateUserAvatar(req, res) {
+export async function updateUserAvatar(req, res) {
   if (!req.file) {
     throw createHttpError(400, 'No file');
   }
@@ -23,5 +23,3 @@ async function updateUserAvatar(req, res) {
 
   res.status(200).json({ url: user.avatar });
 }
-
-module.exports = { updateUserAvatar };

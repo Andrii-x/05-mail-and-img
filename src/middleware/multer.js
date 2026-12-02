@@ -1,5 +1,5 @@
-const createHttpError = require('http-errors');
-const multer = require('multer');
+import createHttpError from 'http-errors';
+import multer from 'multer';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -13,4 +13,4 @@ const upload = multer({
   },
 });
 
-module.exports = upload;
+export default upload;

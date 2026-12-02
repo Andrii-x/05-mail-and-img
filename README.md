@@ -1,6 +1,6 @@
 # Mail and Image API
 
-Express API for account registration, login, password reset by email, and user avatar uploads.
+Express API for account registration, login sessions, password reset by email, notes, and user avatar uploads.
 
 ## Requirements
 
@@ -23,9 +23,12 @@ For Brevo, use its SMTP relay hostname, port, login, and generated SMTP key for 
 ## API
 
 - `POST /auth/register` accepts `{ "email", "password" }`.
-- `POST /auth/login` accepts `{ "email", "password" }` and returns an `accessToken`.
+- `POST /auth/login` accepts `{ "email", "password" }` and returns an `accessToken` with a refresh-token cookie.
+- `POST /auth/refresh` rotates the refresh-token cookie and returns a new access token.
+- `POST /auth/logout` revokes the current session.
 - `POST /auth/request-reset-email` accepts `{ "email" }` and sends a reset link when the account exists.
 - `POST /auth/reset-password` accepts `{ "token", "password" }`.
+- `/notes` provides authenticated list, read, create, update, and delete operations. Notes are private to their owner; list queries support `page`, `perPage`, `tag`, and `search`.
 - `PATCH /users/me/avatar` requires `Authorization: Bearer <accessToken>` and a multipart form field named `avatar`. Image uploads are limited to 2 MB.
 
 Unknown routes return 404. Request and server errors are returned as JSON with a `message` property.

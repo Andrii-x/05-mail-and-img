@@ -1,13 +1,11 @@
-const fs = require('fs');
-const path = require('path');
-const Handlebars = require('handlebars');
-const nodemailer = require('nodemailer');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Handlebars from 'handlebars';
+import nodemailer from 'nodemailer';
 
-const templatePath = path.join(
-  __dirname,
-  '..',
-  'templates',
-  'reset-password-email.html',
+const templatePath = fileURLToPath(
+  new URL('../templates/reset-password-email.html', import.meta.url),
 );
 const templateSource = fs.readFileSync(templatePath, 'utf8');
 const renderResetEmail = Handlebars.compile(templateSource);
@@ -31,4 +29,4 @@ async function sendEmail({ to, subject, username, resetLink }) {
   });
 }
 
-module.exports = sendEmail;
+export default sendEmail;

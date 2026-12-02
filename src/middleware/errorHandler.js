@@ -1,4 +1,4 @@
-function errorHandler(error, req, res, next) {
+export default function errorHandler(error, req, res, _next) {
   let status = error.status || error.statusCode || 500;
   let message = error.message || 'Internal Server Error';
 
@@ -22,5 +22,3 @@ function errorHandler(error, req, res, next) {
 
   res.status(status).json({ message });
 }
-
-module.exports = errorHandler;

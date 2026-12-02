@@ -1,4 +1,6 @@
-const cloudinary = require('cloudinary').v2;
+import cloudinaryPackage from 'cloudinary';
+
+const { v2: cloudinary } = cloudinaryPackage;
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -28,4 +30,4 @@ function saveFileToCloudinary(buffer, userId) {
   });
 }
 
-module.exports = saveFileToCloudinary;
+export default saveFileToCloudinary;

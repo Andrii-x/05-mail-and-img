@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const DEFAULT_AVATAR =
   'https://ac.goit.global/fullstack/react/default-avatar.jpg';
@@ -36,4 +36,6 @@ userSchema.pre('save', function setUsernameFromEmail(next) {
   next();
 });
 
-module.exports = mongoose.model('User', userSchema);
+const User = mongoose.model('User', userSchema);
+
+export default User;

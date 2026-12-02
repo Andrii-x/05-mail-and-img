@@ -1,6 +1,6 @@
-const createHttpError = require('http-errors');
+import createHttpError from 'http-errors';
 
-function validateBody(schema) {
+export default function validateBody(schema) {
   return function validateRequestBody(req, res, next) {
     const { error } = schema.validate(req.body, {
       abortEarly: false,
@@ -19,5 +19,3 @@ function validateBody(schema) {
     next();
   };
 }
-
-module.exports = validateBody;

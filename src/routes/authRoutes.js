@@ -1,13 +1,13 @@
-const express = require('express');
-const authController = require('../controllers/authController');
-const validateBody = require('../middleware/validateBody');
-const asyncHandler = require('../utils/asyncHandler');
+import express from 'express';
+import * as authController from '../controllers/authController.js';
+import validateBody from '../middleware/validateBody.js';
+import asyncHandler from '../utils/asyncHandler.js';
 const {
   registerSchema,
   loginSchema,
   requestResetEmailSchema,
   resetPasswordSchema,
-} = require('../validations/authValidation');
+} from '../validations/authValidation.js';
 
 const router = express.Router();
 
@@ -21,6 +21,8 @@ router.post(
   validateBody(loginSchema),
   asyncHandler(authController.login),
 );
+router.post('/refresh', asyncHandler(authController.refresh));
+router.post('/logout', asyncHandler(authController.logout));
 router.post(
   '/request-reset-email',
   validateBody(requestResetEmailSchema),
@@ -32,4 +34,4 @@ router.post(
   asyncHandler(authController.resetPassword),
 );
 
-module.exports = router;
+export default router;
