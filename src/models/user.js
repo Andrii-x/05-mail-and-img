@@ -1,0 +1,39 @@
+const mongoose = require('mongoose');
+
+const DEFAULT_AVATAR =
+  'https://ac.goit.global/fullstack/react/default-avatar.jpg';
+
+const userSchema = new mongoose.Schema(
+  {
+    username: {
+      type: String,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+    },
+    avatar: {
+      type: String,
+      default: DEFAULT_AVATAR,
+    },
+  },
+  { timestamps: true },
+);
+
+userSchema.pre('save', function setUsernameFromEmail(next) {
+  if (this.email) {
+    this.username = this.email;
+  }
+  next();
+});
+
+module.exports = mongoose.model('User', userSchema);
