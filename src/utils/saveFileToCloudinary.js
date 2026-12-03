@@ -15,6 +15,7 @@ function saveFileToCloudinary(buffer, userId) {
         folder: 'user-avatars',
         public_id: String(userId),
         overwrite: true,
+        unique_filename: false,
         resource_type: 'image',
       },
       (error, result) => {

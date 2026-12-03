@@ -1,6 +1,6 @@
 import pinoHttp from 'pino-http';
 
-const logger = pinoHttp({
+export const logger = pinoHttp({
   transport:
     process.env.NODE_ENV === 'production'
       ? undefined
@@ -9,5 +9,3 @@ const logger = pinoHttp({
           options: { colorize: true, singleLine: true },
         },
 });
-
-export default logger;

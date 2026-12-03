@@ -9,5 +9,3 @@ export async function connectMongoDB() {
   await mongoose.connect(mongoUrl);
   console.log('Connected to MongoDB');
 }
-
-export default connectMongoDB;
